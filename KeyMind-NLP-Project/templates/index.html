@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyMind – Intelligent Keyword & Keyphrase Extraction</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="km-navbar">
+        <div class="km-container km-nav-inner">
+            <div class="km-brand">
+                <div class="km-logo-badge">K</div>
+                <div>
+                    <div class="km-brand-title">KeyMind</div>
+                    <div class="km-brand-sub">Intelligent NLP System</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="km-container">
+
+        <!-- Simplified Hero Section -->
+        <section class="km-hero">
+            <div class="km-hero-content">
+                <div class="km-badge km-badge-blue">Natural Language Processing Suite</div>
+                <h1 class="km-hero-title">KeyMind</h1>
+                <p class="km-hero-tagline">Discover What Matters in Every Document.</p>
+                <p class="km-hero-desc">
+                    Extract, rank, and compare topical keywords and multi-word keyphrases from research papers, PDFs, and technical documents using 
+                    <strong>TF-IDF</strong>, <strong>RAKE</strong>, and <strong>TextRank</strong>.
+                </p>
+
+                <!-- Quick Sample Buttons -->
+                <div class="km-sample-bar">
+                    <span class="km-sample-label">⚡ Quick Samples:</span>
+                    <button class="km-sample-btn" onclick="loadSample('transformer')">Transformer (Attention)</button>
+                    <button class="km-sample-btn" onclick="loadSample('lora')">LoRA (LLMs)</button>
+                    <button class="km-sample-btn" onclick="loadSample('resnet')">ResNet (Vision)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3 Algorithm Highlights -->
+        <section class="km-algo-grid">
+            <div class="km-card km-algo-card">
+                <span class="km-badge km-badge-blue">Statistical</span>
+                <h3>TF-IDF</h3>
+                <p>Term frequency weighted against inverse document frequency across the research paper corpus.</p>
+            </div>
+            <div class="km-card km-algo-card">
+                <span class="km-badge km-badge-teal">Co-occurrence</span>
+                <h3>RAKE</h3>
+                <p>Rapid Automatic Keyword Extraction using syntactic delimiters and word degree-to-frequency ratios.</p>
+            </div>
+            <div class="km-card km-algo-card">
+                <span class="km-badge km-badge-purple">Graph Centrality</span>
+                <h3>TextRank</h3>
+                <p>Sliding-window word co-occurrence networks scored iteratively using Google PageRank random walks.</p>
+            </div>
+        </section>
+
+        <!-- Document Input & Extraction Workbench -->
+        <section class="km-card km-workbench" id="extractorSection">
+            <h2 class="km-section-title">📄 Document Input & Settings</h2>
+
+            <!-- Input Mode Tabs -->
+            <div class="km-tabs">
+                <button class="km-tab-btn active" onclick="switchInputTab('text')">✍️ Paste Text</button>
+                <button class="km-tab-btn" onclick="switchInputTab('pdf')">📄 Upload PDF Document</button>
+                <button class="km-tab-btn" onclick="switchInputTab('txt')">📝 Upload TXT Document</button>
+            </div>
+
+            <!-- Tab Content: Paste Text -->
+            <div class="km-tab-pane active" id="pane-text">
+                <textarea id="inputText" class="km-textarea" rows="7" placeholder="Paste research abstract or document text here (minimum 15 characters)..."></textarea>
+            </div>
+
+            <!-- Tab Content: PDF Upload -->
+            <div class="km-tab-pane" id="pane-pdf">
+                <div class="km-dropzone" onclick="document.getElementById('pdfInput').click()">
+                    <div class="km-drop-icon">📑</div>
+                    <div class="km-drop-text">Click or drag & drop an academic <strong>PDF document</strong> here</div>
+                    <div class="km-drop-sub">Extracts selectable text and multi-page contents automatically</div>
+                    <input type="file" id="pdfInput" accept=".pdf" style="display:none" onchange="handleFileSelected(this, 'pdf')">
+                    <div id="pdfFileName" class="km-selected-file"></div>
+                </div>
+            </div>
+
+            <!-- Tab Content: TXT Upload -->
+            <div class="km-tab-pane" id="pane-txt">
+                <div class="km-dropzone" onclick="document.getElementById('txtInput').click()">
+                    <div class="km-drop-icon">📝</div>
+                    <div class="km-drop-text">Click or drag & drop a <strong>Plain Text (TXT)</strong> file here</div>
+                    <div class="km-drop-sub">Supports UTF-8, Latin-1, and ASCII text encodings</div>
+                    <input type="file" id="txtInput" accept=".txt,.md,.text" style="display:none" onchange="handleFileSelected(this, 'txt')">
+                    <div id="txtFileName" class="km-selected-file"></div>
+                </div>
+            </div>
+
+            <!-- Extraction Configuration Controls -->
+            <div class="km-config-grid">
+                <div class="km-config-item">
+                    <label class="km-label" for="keywordCount">Keywords Target:</label>
+                    <select id="keywordCount" class="km-select" onchange="handleCountChange()">
+                        <option value="5">Top 5 Keywords</option>
+                        <option value="10" selected>Top 10 Keywords</option>
+                        <option value="15">Top 15 Keywords</option>
+                        <option value="20">Top 20 Keywords</option>
+                        <option value="custom">Custom Target...</option>
+                    </select>
+                    <div id="customCountContainer" style="display:none; margin-top:0.4rem;">
+                        <input type="range" id="customCountSlider" min="1" max="40" value="12" oninput="document.getElementById('sliderVal').innerText = this.value">
+                        <span style="font-size:0.8rem; color:#00F5D4;">Target: <strong id="sliderVal">12</strong></span>
+                    </div>
+                </div>
+
+                <div class="km-config-item">
+                    <label class="km-label" for="algorithmChoice">Algorithm Selection:</label>
+                    <select id="algorithmChoice" class="km-select">
+                        <option value="all" selected>All 3 Algorithms (TF-IDF + RAKE + TextRank)</option>
+                        <option value="tfidf">TF-IDF</option>
+                        <option value="rake">RAKE</option>
+                        <option value="textrank">TextRank</option>
+                    </select>
+                </div>
+
+                <div class="km-config-item km-checkbox-item">
+                    <label class="km-checkbox-label">
+                        <input type="checkbox" id="useCorpusCheck" checked>
+                        <span>Calibrate TF-IDF with arXiv Corpus</span>
+                    </label>
+                    <div class="km-helper-text">Weighs terms against the reference research paper collection.</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="km-btn-row">
+                <button class="km-btn km-btn-primary" id="extractBtn" onclick="runExtraction()">
+                    🚀 Extract Keywords & Keyphrases
+                </button>
+                <button class="km-btn km-btn-secondary" onclick="clearAll()">
+                    🗑️ Clear / Reset
+                </button>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loadingIndicator" class="km-loading" style="display:none;">
+                <div class="km-spinner"></div>
+                <div class="km-loading-text">KeyMind NLP Engine Running: Tokenizing, building graphs, and calculating relevance scores...</div>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="errorBanner" class="km-alert km-alert-error" style="display:none;"></div>
+        </section>
+
+        <!-- Dynamic Results & Comparison Section -->
+        <section id="resultsSection" class="km-card km-results-card" style="display:none;">
+            <!-- Document Meta Header -->
+            <div class="km-results-header">
+                <div>
+                    <h2 class="km-results-title" id="resDocName">📄 Document Results</h2>
+                    <div class="km-results-meta" id="resDocMeta"></div>
+                </div>
+                <div>
+                    <span class="km-badge km-badge-consensus">✓ Extraction Complete</span>
+                </div>
+            </div>
+
+            <!-- Metric Cards -->
+            <div class="km-metric-grid" id="resMetricsGrid"></div>
+
+            <!-- Results Views Tabs -->
+            <div class="km-results-tabs">
+                <button class="km-res-tab-btn active" onclick="switchResultTab('ensemble')">⭐ Ensemble (Combined)</button>
+                <button class="km-res-tab-btn" onclick="switchResultTab('comparison')">⚖️ Algorithm Comparison</button>
+                <button class="km-res-tab-btn" onclick="switchResultTab('tfidf')">🔵 TF-IDF</button>
+                <button class="km-res-tab-btn" onclick="switchResultTab('rake')">🟢 RAKE</button>
+                <button class="km-res-tab-btn" onclick="switchResultTab('textrank')">🟣 TextRank</button>
+            </div>
+
+            <!-- Result Panes -->
+            <div id="pane-res-ensemble" class="km-res-pane active">
+                <div class="km-pane-desc">Harmonized ranking combining TF-IDF, RAKE, and TextRank with consensus agreement bonuses.</div>
+                <div id="ensembleKeywordsList" class="km-keywords-list"></div>
+            </div>
+
+            <div id="pane-res-comparison" class="km-res-pane">
+                <div class="km-pane-desc">Side-by-side comparison of Top-10 keywords across all three algorithms and multi-algorithm overlap.</div>
+                
+                <!-- Consensus Summary Chips -->
+                <div class="km-consensus-box" id="consensusBox"></div>
+
+                <!-- Side-by-Side Table -->
+                <div class="km-table-wrapper">
+                    <table class="km-table" id="comparisonTable">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>TF-IDF Keyword</th>
+                                <th>TF-IDF Score</th>
+                                <th>RAKE Keyphrase</th>
+                                <th>RAKE Score</th>
+                                <th>TextRank Keyword</th>
+                                <th>TextRank Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Algorithmic Divergence Insights -->
+                <div class="km-divergence-grid">
+                    <div class="km-divergence-card">
+                        <h4 style="color:#60A5FA;">TF-IDF</h4>
+                        <p>Highlights vocabulary that distinguishes this document from global literature.</p>
+                    </div>
+                    <div class="km-divergence-card">
+                        <h4 style="color:#2DD4BF;">RAKE</h4>
+                        <p>Rewards high word co-occurrence degrees, surfacing longer technical noun phrases.</p>
+                    </div>
+                    <div class="km-divergence-card">
+                        <h4 style="color:#C084FC;">TextRank</h4>
+                        <p>Maps sliding-window networks to detect global semantic vertices via PageRank.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pane-res-tfidf" class="km-res-pane">
+                <div class="km-pane-desc">Statistical term frequency weighted by corpus inverse document frequency.</div>
+                <div id="tfidfKeywordsList" class="km-keywords-list"></div>
+            </div>
+
+            <div id="pane-res-rake" class="km-res-pane">
+                <div class="km-pane-desc">Rapid Automatic Keyword Extraction scored by word degree to frequency ratio sums.</div>
+                <div id="rakeKeywordsList" class="km-keywords-list"></div>
+            </div>
+
+            <div id="pane-res-textrank" class="km-res-pane">
+                <div class="km-pane-desc">Eigenvector centrality computed via PageRank random walks on sliding-window lexical networks.</div>
+                <div id="textrankKeywordsList" class="km-keywords-list"></div>
+            </div>
+
+            <!-- 1-Click Download Section -->
+            <div class="km-download-section">
+                <h3 style="font-size:1.05rem; margin-bottom:0.6rem;">📥 Download Extracted Results</h3>
+                <div class="km-download-btns">
+                    <button class="km-btn km-btn-download" onclick="downloadFile('csv')">
+                        📊 Download Results as CSV
+                    </button>
+                    <button class="km-btn km-btn-download-alt" onclick="downloadFile('txt')">
+                        📄 Download Academic Report as TXT
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="km-footer">
+        KeyMind &bull; Academic Natural Language Processing System &bull; University Project Edition<br>
+        Built with Python, Flask, Scikit-learn, NLTK, and NetworkX.
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

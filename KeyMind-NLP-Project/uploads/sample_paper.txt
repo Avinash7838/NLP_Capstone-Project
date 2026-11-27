@@ -1,0 +1,10 @@
+Deep Residual Learning for Scalable Visual Recognition and Representation
+Authors: Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun
+
+Abstract:
+Deeper neural networks are notoriously difficult to train due to vanishing and exploding gradient problems.
+We present a residual learning framework to ease the training of networks that are substantially deeper than those previously used.
+We explicitly reformulate layers as learning residual functions with reference to layer inputs, instead of learning unreferenced functions.
+Comprehensive empirical evaluations on ImageNet image classification demonstrate that residual networks are easier to optimize and gain accuracy from greatly increased depth.
+On the ImageNet dataset, we evaluate residual nets with a depth of up to 152 layers—8 times deeper than VGG nets but still having lower complexity.
+An ensemble of these residual nets achieves a 3.57% top-5 error on the ImageNet test set, winning 1st place on the ILSVRC 2015 classification task.
